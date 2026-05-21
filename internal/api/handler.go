@@ -4,18 +4,21 @@ import (
 	"net/http"
 
 	"github.com/gin-gonic/gin"
+	"github.com/hibiken/asynq"
 	"github.com/priyal276/Agentic-AI-Pipeline-Orchestrator/internal/models"
 	"github.com/priyal276/Agentic-AI-Pipeline-Orchestrator/internal/pipeline"
 	"github.com/priyal276/Agentic-AI-Pipeline-Orchestrator/internal/repository"
+	"github.com/priyal276/Agentic-AI-Pipeline-Orchestrator/internal/worker"
 )
 
 type Handler struct {
 	repo   *repository.PipelineRepo
 	engine *pipeline.Engine
+	client *asynq.Client
 }
 
-func NewHandler(repo *repository.PipelineRepo, engine *pipeline.Engine) *Handler {
-	return &Handler{repo: repo, engine: engine}
+func NewHandler(repo *repository.PipelineRepo, engine *pipeline.Engine, client *asynq.Client) *Handler {
+	return &Handler{repo: repo, engine: engine, client : client}
 }
 
 func (h *Handler) CreatePipeline(c *gin.Context) {
@@ -46,7 +49,10 @@ func (h *Handler) CreatePipeline(c *gin.Context) {
 		}
 	}
 
-	go h.engine.Run(p.ID)
+	if err := worker.Enqueue(h.client, p.ID); err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to enqueue pipeline"})
+		return
+	}
 
 	c.JSON(http.StatusCreated, p)
 }
