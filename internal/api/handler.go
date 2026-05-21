@@ -77,3 +77,12 @@ func (h *Handler) GetPipeline(c *gin.Context) {
 		"steps":    steps,
 	})
 }
+
+func (h *Handler) GetAllPipelines(c *gin.Context) {
+	pipelines, err := h.repo.GetAll()
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"pipelines": pipelines})
+}

@@ -49,7 +49,7 @@ func main() {
 	r := gin.Default()
 	r.POST("/pipelines", h.CreatePipeline)
 	r.GET("/pipelines/:id", h.GetPipeline)
-
+	r.GET("/pipelines", h.GetAllPipelines)
 	log.Println("server running on :8080")
 	r.Run(":8080")
 }

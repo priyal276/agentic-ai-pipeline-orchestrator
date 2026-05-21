@@ -86,3 +86,22 @@ func (r *PipelineRepo) UpdateStep(id string, status models.StepStatus, result st
 	_, err := r.db.Exec(query, status, result, errMsg, time.Now(), id)
 	return err
 }
+
+func (r *PipelineRepo) GetAll() ([]models.Pipeline, error) {
+	query := `SELECT id, name, status, created_at, updated_at FROM pipelines ORDER BY created_at DESC`
+	rows, err := r.db.Query(query)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var pipelines []models.Pipeline
+	for rows.Next() {
+		var p models.Pipeline
+		err := rows.Scan(&p.ID, &p.Name, &p.Status, &p.CreatedAt, &p.UpdatedAt)
+		if err != nil {
+			return nil, err
+		}
+		pipelines = append(pipelines, p)
+	}
+	return pipelines, nil
+}
