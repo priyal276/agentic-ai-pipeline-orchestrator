@@ -139,6 +139,8 @@ Purpose:
 
 ### Create Folders
 
+Create the production project organization hierarchy using a single nested command:
+```bash
 mkdir -p cmd/server \
   internal/api \
   internal/pipeline \
@@ -147,6 +149,7 @@ mkdir -p cmd/server \
   internal/repository \
   db/migrations \
   deploy
+```
 
 ### Verify
 ls
@@ -158,17 +161,19 @@ cmd  db  deploy  go.mod  internal  README.md
 
 # Final Structure
 
+```text
 Agentic-AI-Pipeline-Orchestrator/
-├── cmd/server
+├── cmd/server            → Engine entry point (main.go location)
 ├── internal/
-│   ├── api
-│   ├── pipeline
-│   ├── worker
-│   ├── models
-│   └── repository
-├── db/migrations
-├── deploy
-└── go.mod
+│   ├── api               → HTTP routing layer & interface presentation handlers
+│   ├── pipeline          → DAG parsing execution scheduler
+│   ├── worker            → Asynq consumer background execution loops
+│   ├── models            → Shared entity data structs 
+│   └── repository        → Persistence layer abstractions (PostgreSQL queries)
+├── db/migrations         → Pure raw SQL migration tracking steps
+├── deploy                → Deployment runtime configs (Dockerfiles, charts)
+└── go.mod                → Dependency tracking manifest
+```
 
 ### Folder Purpose
 
