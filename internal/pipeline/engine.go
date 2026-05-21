@@ -1,7 +1,10 @@
 package pipeline
 
 import (
+	"context"
+	"fmt"
 	"log"
+	"time"
 
 	"github.com/priyal276/Agentic-AI-Pipeline-Orchestrator/internal/models"
 	"github.com/priyal276/Agentic-AI-Pipeline-Orchestrator/internal/repository"
@@ -72,5 +75,23 @@ func (e *Engine) depsReady(step models.Step, completed map[string]bool) bool {
 
 func runStep(step models.Step) (string, error) {
 	log.Printf("executing step payload: %s", step.Payload)
-	return "result from " + step.Name, nil
+ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+
+	done := make(chan string, 1)
+	errCh := make(chan error, 1)
+
+	go func() {
+		time.Sleep(1 * time.Second)
+		done <- "result from " + step.Name
+	}()
+
+	select {
+	case result := <-done:
+		return result, nil
+	case err := <-errCh:
+		return "", err
+	case <-ctx.Done():
+		return "", fmt.Errorf("step %s timed out after 30 seconds", step.Name)
+	}
 }
